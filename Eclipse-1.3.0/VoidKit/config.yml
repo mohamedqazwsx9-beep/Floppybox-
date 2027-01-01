@@ -1,0 +1,28 @@
+# Whole gems (1–10000), base melee damage in HP (2–20) on issued gear, cooldown in seconds (2–300).
+# Shop and cooldown changes apply on restart. Already issued items retain their base attributes.
+# Optional impact is raw HP per ability hit (0.25–10). Abyss uses it per successful pulse.
+weapons:
+  shadowfang: {price: 3, damage: 8, cooldown: 12}
+  inferno_blade: {price: 3, damage: 8, cooldown: 10, impact: 3}
+  frostbite: {price: 3, damage: 8, cooldown: 10}
+  voidfang: {price: 4, damage: 8, cooldown: 14, impact: 1}
+  bloodmoon: {price: 4, damage: 8, cooldown: 16}
+  blackout: {price: 4, damage: 8, cooldown: 19}
+  solar_edge: {price: 5, damage: 8, cooldown: 15, impact: 4}
+  venom: {price: 3, damage: 8, cooldown: 13}
+  riftblade: {price: 4, damage: 8, cooldown: 16}
+  windslasher: {price: 3, damage: 8, cooldown: 12, impact: 1}
+  phantom_edge: {price: 4, damage: 8, cooldown: 23}
+  celestial: {price: 4, damage: 8, cooldown: 24}
+  executioner: {price: 5, damage: 9, cooldown: 12}
+  hexblade: {price: 3, damage: 8, cooldown: 14}
+  abyss: {price: 5, damage: 8, cooldown: 20, impact: 0.5}
+  thunderbreak: {price: 5, damage: 7, cooldown: 16, impact: 3}
+  gravity_crusher: {price: 5, damage: 7, cooldown: 18, impact: 1}
+  soulbreaker: {price: 4, damage: 7, cooldown: 14}
+  phantom_spear: {price: 5, damage: 8, cooldown: 17, impact: 3}
+  stormpiercer: {price: 6, damage: 8, cooldown: 16, impact: 5}
+  eclipse_spear: {price: 6, damage: 8, cooldown: 18, impact: 3}
+  dawnfoil: {price: 5, damage: 8, cooldown: 18}
+  flywheel: {price: 4, damage: 7, cooldown: 15}
+  nightwatch: {price: 4, damage: 8, cooldown: 12, impact: 1}

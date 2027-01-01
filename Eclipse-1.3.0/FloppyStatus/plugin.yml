@@ -1,0 +1,12 @@
+name: FloppyStatus
+version: 1.0.0
+main: me.floppybox.status.FloppyStatus
+api-version: '1.21.11'
+description: Sends aggregate, signed Paper health reports to the Eclipse external monitor.
+commands:
+  floppystatus:
+    permission: floppystatus.admin
+    description: Display aggregate metrics and monitor delivery health locally
+permissions:
+  floppystatus.admin:
+    default: op

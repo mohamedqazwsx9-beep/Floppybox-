@@ -1,0 +1,5 @@
+# HTTPS URL of your dedicated monitor, ending in /heartbeat. Do not enter a Discord URL here.
+# Leave blank for local /floppystatus only. FLOPPY_STATUS_URL overrides this value.
+endpoint: ''
+# Supply FLOPPY_STATUS_SECRET or put the shared random secret in
+# plugins/FloppyStatus/heartbeat.secret on the host. Never commit that file.

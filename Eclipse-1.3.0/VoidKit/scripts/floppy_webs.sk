@@ -1,0 +1,151 @@
+# FloppyBox | temporary PvP cobwebs | Skript 2.17.2
+# Webs v6. Follow the actual clicked face. General building remains protected.
+options:
+    web-life: 30 seconds
+
+# Hunt interior, inclusive block coordinates. Keep signs on X and Z.
+function fbHuntZone(l: location) :: boolean:
+    if name of world of {_l} is not "boxpvp":
+        return false
+    if floor(x-coordinate of {_l}) is between -94 and -53:
+        if floor(z-coordinate of {_l}) is between -7 and 7:
+            if floor(y-coordinate of {_l}) is between 100 and 142:
+                return true
+    return false
+
+# WorldGuard spawn in boxpvp, inclusive block coordinates. Floor negatives.
+function fbWebArea(l: location) :: boolean:
+    if name of world of {_l} is not "boxpvp":
+        return false
+    if floor(x-coordinate of {_l}) is between -12 and 12:
+        if floor(z-coordinate of {_l}) is between -12 and 12:
+            if floor(y-coordinate of {_l}) is between 101 and 130:
+                return false
+    return true
+
+function fbWebTarget(base: location, face: direction) :: block:
+    return block {_face} {_base}
+
+function fbWebKey(l: location) :: text:
+    return "%x-coordinate of {_l}%|%y-coordinate of {_l}%|%z-coordinate of {_l}%"
+
+# A custom ability, not a general WorldGuard permission. No offhand debit.
+on right click with priority lowest:
+    if player's tool is not cobweb:
+        stop
+    if clicked block is not set:
+        stop
+    if name of world of player is not "boxpvp":
+        stop
+    if gamemode of player is not survival:
+        stop
+    cancel event
+    if player does not have permission "floppybox.webs":
+        send "&cWebs: Missing floppybox.webs permission." to player
+        stop
+    if fbWebArea(location of player) is false:
+        send "&cWebs: Move outside spawn first." to player
+        stop
+    # event-direction is the block face from PlayerInteractEvent. Cobwebs
+    # can support another web. Never replace an occupied block or a liquid.
+    set {_b} to fbWebTarget(location of clicked block, event-direction)
+    if {_b} is not set:
+        stop
+    if {_b} is not air:
+        stop
+    set {_l} to location of {_b}
+    if fbWebArea({_l}) is false:
+        send "&cWebs are disabled in spawn." to player
+        stop
+    if distance between eye location of player and {_l} > 6:
+        stop
+    set {_key} to fbWebKey({_l})
+    set {_count} to item amount of player's tool
+    if {_count} < 1:
+        stop
+    set block at {_l} to cobweb
+    if block at {_l} is not cobweb:
+        stop
+    if {_count} is 1:
+        set player's tool to air
+    else:
+        set {_stack} to player's tool
+        set item amount of {_stack} to {_count} - 1
+        set player's tool to {_stack}
+    set {fbweb::where::%{_key}%} to {_l}
+    set {fbweb::expiry::%{_key}%} to now + {@web-life}
+
+# Only a tracked web can be cut. No item drops.
+on left click on cobweb with priority lowest:
+    if gamemode of player is not survival:
+        stop
+    if player does not have permission "floppybox.webs":
+        stop
+    if fbWebArea(location of player) is false:
+        stop
+    set {_l} to location of clicked block
+    if fbWebArea({_l}) is false:
+        stop
+    if distance between eye location of player and {_l} > 6:
+        stop
+    set {_key} to fbWebKey({_l})
+    if {fbweb::expiry::%{_key}%} is not set:
+        stop
+    cancel event
+    set {_cutter} to type of player's tool
+    if {_cutter} is not shears:
+        if {_cutter} is not wooden sword, stone sword, copper sword, iron sword, golden sword, diamond sword and netherite sword:
+            stop
+    delete {fbweb::expiry::%{_key}%}
+    delete {fbweb::where::%{_key}%}
+    set block at {_l} to air
+
+on break of cobweb with priority monitor:
+    if event is cancelled:
+        stop
+    if name of world of event-block is not "boxpvp":
+        stop
+    set {_l} to location of event-block
+    set {_key} to "%x-coordinate of {_l}%|%y-coordinate of {_l}%|%z-coordinate of {_l}%"
+    delete {fbweb::where::%{_key}%}
+    delete {fbweb::expiry::%{_key}%}
+
+every 1 second:
+    loop {fbweb::expiry::*}:
+        if loop-value > now:
+            continue
+        set {_l} to {fbweb::where::%loop-index%}
+        if {_l} is set:
+            if name of world of {_l} is "boxpvp":
+                if block at {_l} is cobweb:
+                    set block at {_l} to air
+        delete {fbweb::where::%loop-index%}
+        delete {fbweb::expiry::%loop-index%}
+
+command /webcheck:
+    trigger:
+        if sender is console:
+            set {_w} to world "boxpvp"
+            if {_w} is not set:
+                send "[Webs v6] boxpvp unavailable" to console
+                stop
+            set {_low} to fbWebArea(location(-12, 101, -12, {_w}))
+            set {_high} to fbWebArea(location(12, 130, 12, {_w}))
+            set {_hunt} to fbWebArea(location(-71, 121, 2, {_w}))
+            set {_pit} to fbWebArea(location(0, 90, -39, {_w}))
+            set {_base} to location(15.5, 101.5, 0.5, {_w})
+            set {_one} to fbWebTarget({_base}, up)
+            set {_two} to fbWebTarget(location of {_one}, up)
+            set {_side} to fbWebTarget(location of {_two}, east)
+            set {_down} to fbWebTarget(location of {_side}, down)
+            send "[Webs v6] Spawn corners %{_low}%/%{_high}% - Hunt %{_hunt}% - pit %{_pit}%" to console
+            send "[Webs v6] Above twice %location of {_two}% - east and down %location of {_down}%" to console
+            stop
+        send "&dWebs v6 &7| %gamemode of player% | %location of player%"
+        if player has permission "floppybox.webs":
+            send "&aPermission OK"
+        else:
+            send "&cMissing floppybox.webs"
+        set {_allowed} to fbWebArea(location of player)
+        send "&7Player area allowed: %{_allowed}%"
+        send "&7Right-click any face, including a web, with a web in your main hand."
